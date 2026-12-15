@@ -178,3 +178,28 @@ details summary:hover { color: var(--accent); }
 .cheat { display: grid; grid-template-columns: 1fr; gap: 1px; margin: 8px 0 0; font-size: 12px; }
 .cheat dt { font-family: var(--mono); color: #0b4f8a; margin-top: 6px; }
 .cheat dd { margin: 0; color: var(--muted); }
+
+/* CLI 모달 창 */
+.modal[hidden] { display: none; }
+.modal { position: fixed; inset: 0; z-index: 50; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, .28); animation: fade .15s ease; }
+.modal-win {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(900px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
+  background: #fff; border: 1px solid #b9c6d3; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 18px 50px rgba(15, 23, 42, .28), 0 2px 6px rgba(15, 23, 42, .12);
+  animation: pop .16s ease;
+}
+.modal-win.moved { transform: none; animation: none; }
+.modal-bar {
+  display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px;
+  background: linear-gradient(#f7f9fb, #e7edf3); border-bottom: 1px solid var(--line);
+  font-weight: 700; font-size: 13px; cursor: move; user-select: none; touch-action: none;
+}
+.modal-ico svg { width: 22px; height: 16px; display: block; }
+#termTitle { flex: 1; }
+.modal-x { border: none; background: transparent; width: 28px; height: 26px; border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--muted); }
+.modal-x:hover { background: #e11d48; color: #fff; }
+.modal-win .screen { height: min(460px, calc(100vh - 220px)); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translate(-50%, -48%) scale(.98); } }

@@ -33,30 +33,12 @@
             <span><i class="tri down"></i>down</span>
             <span><i class="tri admin"></i>shutdown / suspended</span>
             <span><i class="ln trunk"></i>trunk</span>
-            <span class="hint">장비를 클릭하면 CLI가 열립니다</span>
+            <span class="hint">장비를 클릭하면 CLI 창이 열립니다</span>
           </div>
         </div>
         <svg id="topo" viewBox="0 0 820 460" role="img" aria-label="네트워크 토폴로지"></svg>
       </div>
 
-      <div class="card term-card">
-        <div class="term-tabs" id="tabs"></div>
-        <div class="term-title"><span id="termTitle"></span></div>
-        <form id="pcForm" class="pc-form" hidden>
-          <span class="pc-form-title">IP Configuration</span>
-          <input id="pcIp" placeholder="IPv4 Address" autocomplete="off">
-          <input id="pcMask" placeholder="Subnet Mask" autocomplete="off">
-          <input id="pcGw" placeholder="Default Gateway" autocomplete="off">
-          <button class="btn small" type="submit">적용</button>
-        </form>
-        <div class="screen" id="screen">
-          <pre id="out"></pre>
-          <div class="cmdline" id="cmdline"><span id="prompt"></span><input id="cmd" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="명령 입력"></div>
-        </div>
-        <div class="term-foot">
-          <span><kbd>Tab</kbd> 자동완성</span><span><kbd>?</kbd> 도움말</span><span><kbd>↑</kbd><kbd>↓</kbd> 이전 명령</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> end</span><span><kbd>Ctrl</kbd>+<kbd>L</kbd> 화면 지우기</span>
-        </div>
-      </div>
     </section>
 
     <aside class="col-side">
@@ -108,6 +90,28 @@
       </div>
     </aside>
   </main>
+
+  <div id="termModal" class="modal" hidden>
+    <div class="modal-backdrop" id="termBackdrop"></div>
+    <div class="modal-win term-card" role="dialog" aria-modal="true" aria-labelledby="termTitle">
+      <div class="modal-bar" id="modalBar"><span class="modal-ico" id="termIco"></span><span id="termTitle"></span><button type="button" class="modal-x" id="termClose" title="닫기 (Esc)" aria-label="닫기">✕</button></div>
+      <div class="term-tabs" id="tabs"></div>
+      <form id="pcForm" class="pc-form" hidden>
+        <span class="pc-form-title">IP Configuration</span>
+        <input id="pcIp" placeholder="IPv4 Address" autocomplete="off">
+        <input id="pcMask" placeholder="Subnet Mask" autocomplete="off">
+        <input id="pcGw" placeholder="Default Gateway" autocomplete="off">
+        <button class="btn small" type="submit">적용</button>
+      </form>
+      <div class="screen" id="screen">
+        <pre id="out"></pre>
+        <div class="cmdline" id="cmdline"><span id="prompt"></span><input id="cmd" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="명령 입력"></div>
+      </div>
+      <div class="term-foot">
+        <span><kbd>Tab</kbd> 자동완성</span><span><kbd>?</kbd> 도움말</span><span><kbd>↑</kbd><kbd>↓</kbd> 이전 명령</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> end</span><span><kbd>Ctrl</kbd>+<kbd>L</kbd> 화면 지우기</span><span><kbd>Esc</kbd> 창 닫기</span>
+      </div>
+    </div>
+  </div>
 
   <script src="js/engine.js"></script>
   <script src="js/labs.js"></script>

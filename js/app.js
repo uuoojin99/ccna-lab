@@ -357,6 +357,7 @@
     scrollDown();
     const d = S.devices[cur];
     $('termTitle').textContent = d.hostname + (isHost(d) ? ' — Command Prompt' : ' — CLI');
+    $('termIco').innerHTML = TAB_ICO[d.type];
   }
   const TAB_ICO = {
     router: '<svg viewBox="-16 -12 32 24"><path d="M-14,-3 v8 a14,5 0 0 0 28,0 v-8" fill="#1f6fb8"/><ellipse cx="0" cy="-3" rx="14" ry="5" fill="#8cc4ee"/></svg>',
@@ -387,8 +388,38 @@
     if (busy) return;
     cur = id;
     renderTabs(); renderTopo(); renderTerm(); renderPcForm();
+    openModal();
+  }
+
+  /* ---------- CLI 모달 창 ---------- */
+  const modal = $('termModal'), win = modal.querySelector('.modal-win');
+  function modalOpen() { return !modal.hidden; }
+  function openModal() {
+    const first = modal.hidden;
+    modal.hidden = false;
+    if (first) scrollDown();
     input.focus();
   }
+  function closeModal() { modal.hidden = true; }
+  $('termClose').onclick = closeModal;
+  $('termBackdrop').onclick = closeModal;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen()) { e.preventDefault(); closeModal(); } });
+  // 제목 표시줄을 끌어 창 이동
+  $('modalBar').addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    const r = win.getBoundingClientRect();
+    const dx = e.clientX - r.left, dy = e.clientY - r.top;
+    win.classList.add('moved');
+    const move = ev => {
+      const x = Math.min(Math.max(ev.clientX - dx, 8 - r.width + 80), window.innerWidth - 80);
+      const y = Math.min(Math.max(ev.clientY - dy, 0), window.innerHeight - 40);
+      win.style.left = x + 'px'; win.style.top = y + 'px';
+    };
+    move(e);
+    const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+  });
 
   function submit(raw, echoOverride) {
     if (busy) return;
@@ -565,7 +596,7 @@
     buildLabSelect();
     renderLab();
     renderTopo(); renderTabs(); renderTerm(); renderPcForm();
-    if (fresh) input.focus();
+    if (fresh && modalOpen()) input.focus();
   }
 
   renderAll(true);
