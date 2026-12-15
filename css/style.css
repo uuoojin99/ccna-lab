@@ -203,3 +203,24 @@ details summary:hover { color: var(--accent); }
 .modal-win .screen { height: min(460px, calc(100vh - 220px)); }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: translate(-50%, -48%) scale(.98); } }
+
+/* 모바일 */
+html, body { overflow-x: hidden; }
+@media (max-width: 760px) {
+  .topbar { padding: 10px 12px; position: static; }
+  .top-actions { width: 100%; }
+  #labSelect { min-width: 0; flex: 1; width: 0; }
+  .layout { padding: 10px; gap: 10px; }
+  .legend .hint { width: 100%; }
+  .modal-backdrop { display: none; }
+  .modal-win, .modal-win.moved {
+    left: 0 !important; top: 0 !important; transform: none; animation: none;
+    width: 100vw; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; border: none;
+    display: flex; flex-direction: column;
+  }
+  .modal-bar { cursor: default; padding: 10px 8px 10px 12px; }
+  .modal-x { width: 40px; height: 36px; font-size: 18px; }
+  .modal-win .screen { flex: 1; height: auto; min-height: 0; font-size: 13px; }
+  .term-foot { display: none; }
+  .pc-form input { width: calc(50% - 6px); }
+}

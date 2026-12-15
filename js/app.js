@@ -406,7 +406,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen()) { e.preventDefault(); closeModal(); } });
   // 제목 표시줄을 끌어 창 이동
   $('modalBar').addEventListener('pointerdown', e => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button') || window.innerWidth <= 760) return;
     const r = win.getBoundingClientRect();
     const dx = e.clientX - r.left, dy = e.clientY - r.top;
     win.classList.add('moved');
