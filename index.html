@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CCNA LAB Simulator</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo"><svg viewBox="-16 -12 32 24"><path d="M-14,-3 v8 a14,5 0 0 0 28,0 v-8" fill="#1f6fb8"/><ellipse cx="0" cy="-3" rx="14" ry="5" fill="#8cc4ee"/></svg></span>
+      <div>
+        <h1>CCNA LAB Simulator</h1>
+        <p>CCNA 200-301 LAB 실습 22문제 · Cisco IOS CLI</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="prevBtn" class="btn ghost icon-btn" title="이전 LAB">‹</button>
+      <select id="labSelect" aria-label="LAB 선택"></select>
+      <button id="nextBtn" class="btn ghost icon-btn" title="다음 LAB">›</button>
+      <button id="resetBtn" class="btn ghost" title="현재 LAB을 처음 상태로 되돌립니다">↺ 초기화</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="col-main">
+      <div class="card topo-card">
+        <div class="card-head">
+          <h2>Logical Topology</h2>
+          <div class="legend">
+            <span><i class="tri up"></i>up</span>
+            <span><i class="tri down"></i>down</span>
+            <span><i class="tri admin"></i>shutdown / suspended</span>
+            <span><i class="ln trunk"></i>trunk</span>
+            <span class="hint">장비를 클릭하면 CLI가 열립니다</span>
+          </div>
+        </div>
+        <svg id="topo" viewBox="0 0 820 460" role="img" aria-label="네트워크 토폴로지"></svg>
+      </div>
+
+      <div class="card term-card">
+        <div class="term-tabs" id="tabs"></div>
+        <div class="term-title"><span id="termTitle"></span></div>
+        <form id="pcForm" class="pc-form" hidden>
+          <span class="pc-form-title">IP Configuration</span>
+          <input id="pcIp" placeholder="IPv4 Address" autocomplete="off">
+          <input id="pcMask" placeholder="Subnet Mask" autocomplete="off">
+          <input id="pcGw" placeholder="Default Gateway" autocomplete="off">
+          <button class="btn small" type="submit">적용</button>
+        </form>
+        <div class="screen" id="screen">
+          <pre id="out"></pre>
+          <div class="cmdline" id="cmdline"><span id="prompt"></span><input id="cmd" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="명령 입력"></div>
+        </div>
+        <div class="term-foot">
+          <span><kbd>Tab</kbd> 자동완성</span><span><kbd>?</kbd> 도움말</span><span><kbd>↑</kbd><kbd>↓</kbd> 이전 명령</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> end</span><span><kbd>Ctrl</kbd>+<kbd>L</kbd> 화면 지우기</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="col-side">
+      <div class="card lab-card">
+        <div class="lab-meta"><span id="labNum" class="badge"></span><span id="labTopic" class="topic"></span><span id="labCount" class="count"></span></div>
+        <h2 id="labTitle"></h2>
+        <p id="labGoal" class="goal"></p>
+        <div class="progress"><div id="labBar"></div></div>
+        <table id="labTable" class="addr"></table>
+        <ul id="tasks" class="tasks"></ul>
+        <div id="done" class="done" hidden>✔ All tasks complete! 모든 과제를 완료했어요.</div>
+        <details id="explainBox" class="explain-box">
+          <summary>해설</summary>
+          <ul id="explain" class="explain"></ul>
+          <p id="verifyRow" class="verify"><span>확인 명령</span><code id="verify"></code></p>
+        </details>
+        <details id="solBox">
+          <summary>정답 명령</summary>
+          <div id="solution"></div>
+        </details>
+      </div>
+
+      <div class="card">
+        <details>
+          <summary>자주 쓰는 명령</summary>
+          <dl class="cheat">
+            <dt>vlan 10 / name SALES</dt><dd>VLAN 생성과 이름 지정</dd>
+            <dt>switchport mode access</dt><dd>access 포트로 고정</dd>
+            <dt>switchport access vlan 10</dt><dd>data VLAN 지정</dd>
+            <dt>switchport voice vlan 11</dt><dd>voice VLAN 지정</dd>
+            <dt>switchport trunk encapsulation dot1q</dt><dd>trunk 전에 먼저 입력 (이 스위치는 필수)</dd>
+            <dt>switchport mode trunk</dt><dd>trunk 포트</dd>
+            <dt>switchport trunk allowed vlan 10,30</dt><dd>허용 VLAN 지정 (덮어쓰기)</dd>
+            <dt>switchport trunk native vlan 99</dt><dd>native VLAN</dd>
+            <dt>interface range e0/0-1</dt><dd>여러 포트 동시 설정</dd>
+            <dt>channel-group 10 mode active|passive</dt><dd>LACP EtherChannel</dd>
+            <dt>lldp run / no cdp enable</dt><dd>LLDP 켜기 / 포트의 CDP 끄기</dd>
+            <dt>no lldp transmit / receive</dt><dd>포트의 LLDP 송신·수신 끄기</dd>
+            <dt>ipv6 address 2001:db8::1/64</dt><dd>IPv6 주소</dd>
+            <dt>router ospf 1 / network ... area 0</dt><dd>OSPF</dd>
+            <dt>ip ospf 1 area 0</dt><dd>인터페이스에서 OSPF 켜기</dd>
+            <dt>ip ospf priority 255</dt><dd>DR 우선순위</dd>
+            <dt>show etherchannel summary</dt><dd>EtherChannel 상태</dd>
+            <dt>show interfaces trunk</dt><dd>trunk 상태</dd>
+            <dt>show ip ospf neighbor</dt><dd>OSPF 이웃·DR</dd>
+            <dt>show lldp neighbors</dt><dd>LLDP 이웃</dd>
+          </dl>
+        </details>
+      </div>
+    </aside>
+  </main>
+
+  <script src="js/engine.js"></script>
+  <script src="js/labs.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
