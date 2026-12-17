@@ -642,9 +642,18 @@
     'spanning-tree': 'Spanning Tree Subsystem', portfast: 'Enable an interface to move directly to forwarding on link up',
     logging: 'Modify message logging facilities', synchronous: 'Synchronized message output', 'exec-timeout': 'Set the EXEC timeout',
     transport: 'Define transport protocols for line', input: 'Define which protocols to use', nonegotiate: 'Device will not engage in negotiation protocol',
-    'channel-group': 'Etherchannel/port bundling configuration', 'channel-protocol': 'Select the channel protocol (LACP, PAgP)',
+    'channel-group': 'Etherchannel/port bundling configuration',
+    full: 'Force full duplex operation', half: 'Force half-duplex operation', lacp: 'Prepare interface for LACP protocol', pagp: 'Prepare interface for PAgP protocol',
+    '10': 'Force 10 Mbps operation', '100': 'Force 100 Mbps operation', '1000': 'Force 1000 Mbps operation',
+    active: 'Enable LACP unconditionally', passive: 'Enable LACP only if a LACP device is detected', desirable: 'Enable PAgP unconditionally', auto: 'Enable PAgP only if a PAgP device is detected', on: 'Enable Etherchannel only', 'channel-protocol': 'Select the channel protocol (LACP, PAgP)',
     run: 'Enable protocol globally', transmit: 'Enable LLDP transmission on interface', receive: 'Enable LLDP reception on interface',
     'unicast-routing': 'Enable unicast routing', 'mac-address-table': 'MAC forwarding table', mac: 'MAC configuration', 'address-table': 'MAC forwarding table', arp: 'ARP table',
+  };
+  // 앞 단어에 따라 설명이 달라지는 키워드
+  const HELP_CTX = {
+    'dynamic auto': 'Set trunking mode dynamic negotiation parameter to AUTO', 'dynamic desirable': 'Set trunking mode dynamic negotiation parameter to DESIRABLE',
+    'mode access': 'Set trunking mode to ACCESS unconditionally', 'mode trunk': 'Set trunking mode to TRUNK unconditionally', 'mode dynamic': 'Set trunking mode to dynamically negotiate access or trunk mode',
+    'duplex auto': 'Enable AUTO duplex configuration', 'speed auto': 'Enable AUTO speed configuration',
   };
   const PARAM_HELP = { IP: 'A.B.C.D', NUM: '<number>', WORD: 'WORD', LINE: 'LINE', IF: 'Interface (예: e0/0, lo0, po10)' };
   function isParam(p) { return /^[A-Z]+$/.test(p); }
@@ -1387,7 +1396,7 @@
           eachIf(s, x => { x.ospfArea = { pid, area: areaNorm(a[1]) }; });
         }),
         E('no ip ospf NUM area WORD', s => eachIf(s, x => { delete x.ospfArea; })),
-        E('duplex WORD', () => {}), E('speed WORD', () => {}),
+        ...['auto', 'full', 'half'].map(m => E('duplex ' + m, () => {})), ...['10', '100', '1000', 'auto'].map(m => E('speed ' + m, () => {})),
       );
       if (SW) G.push(
         E('switchport', () => {}),
@@ -1402,7 +1411,7 @@
             x.mode = 'trunk'; x.modeSet = true;
           });
         }),
-        E('switchport mode dynamic WORD', s => eachIf(s, x => { x.mode = 'access'; x.modeSet = false; })),
+        ...['auto', 'desirable'].map(m => E('switchport mode dynamic ' + m, s => eachIf(s, x => { x.mode = 'access'; x.modeSet = false; }))),
         E('no switchport mode', s => eachIf(s, x => { x.mode = 'access'; x.modeSet = false; })),
         E('switchport access vlan NUM', (s, a, r) => {
           const v = +a[0], d = D(s);
@@ -1439,9 +1448,9 @@
         }),
         E('no switchport trunk allowed vlan', s => eachIf(s, x => { x.allowed = null; })),
         E('switchport nonegotiate', () => {}),
-        E('channel-group NUM mode WORD', channelGroup),
+        ...['active', 'auto', 'desirable', 'on', 'passive'].map(m => E('channel-group NUM mode ' + m, (s, a, r) => channelGroup(s, [a[0], m], r))),
         E('no channel-group', noChannelGroup),
-        E('channel-protocol WORD', () => {}),
+        ...['lacp', 'pagp'].map(m => E('channel-protocol ' + m, () => {})),
         E('spanning-tree portfast', (s, a, r) => { eachIf(s, x => { x.portfast = true; }); out(r, '%Warning: portfast should only be enabled on ports connected to a single host.'); }),
         E('no spanning-tree portfast', s => eachIf(s, x => { x.portfast = false; })),
       );
@@ -1679,7 +1688,7 @@
         seen.add(key);
         if (p === undefined) lines.push('  <cr>');
         else if (isParam(p)) lines.push('  ' + pad(PARAM_HELP[p], 18) + (p === 'IP' ? 'IP address / mask' : p === 'NUM' ? 'Number' : ''));
-        else lines.push('  ' + pad(p, 18) + (HELP[p] || ''));
+        else lines.push('  ' + pad(p, 18) + (HELP_CTX[c.pat[toks.length - 1] + ' ' + p] || HELP[p] || ''));
       }
       if (!lines.length) return ['% Unrecognized command'];
       return lines.sort((a, b) => (a.trim() === '<cr>') - (b.trim() === '<cr>') || a.localeCompare(b));
